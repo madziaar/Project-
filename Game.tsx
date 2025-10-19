@@ -186,6 +186,10 @@ const drawStickFigure = (
 };
 
 // Game Component
+export function getHealthBarColor(health: number): string {
+  return health > 50 ? '#4caf50' : health > 25 ? '#ff9800' : '#ff6b6b';
+}
+
 export default function Game() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const gameStateRef = useRef<GameState>({
@@ -365,7 +369,7 @@ export default function Game() {
         const barHeight = 20;
         ctx.fillStyle = '#ddd';
         ctx.fillRect(barX, 20, barWidth, barHeight);
-        ctx.fillStyle = player.health > 50 ? '#4caf50' : '#ff9800';
+        ctx.fillStyle = getHealthBarColor(player.health);
         ctx.fillRect(barX, 20, (player.health / player.maxHealth) * barWidth, barHeight);
         ctx.strokeStyle = '#333';
         ctx.strokeRect(barX, 20, barWidth, barHeight);
