@@ -7,6 +7,10 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import Game from "./pages/Game";
 
+/**
+ * The main router for the application.
+ * @returns {JSX.Element} The router component.
+ */
 function Router() {
   return (
     <Switch>
@@ -24,6 +28,10 @@ function Router() {
 //   to keep consistent foreground/background color across components
 // - If you want to make theme switchable, pass `switchable` ThemeProvider and use `useTheme` hook
 
+/**
+ * The main application component.
+ * @returns {JSX.Element} The app component.
+ */
 function App() {
   return (
     <ErrorBoundary>

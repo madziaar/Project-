@@ -10,11 +10,28 @@ const PLANNING_TIME = 10000; // 10 seconds for planning phase
 const EXECUTION_TIME = 3000; // 3 seconds for execution phase
 
 // Game Types
+/**
+ * Represents a position on the canvas.
+ * @property {number} x - The x-coordinate.
+ * @property {number} y - The y-coordinate.
+ */
 interface Position {
   x: number;
   y: number;
 }
 
+/**
+ * Represents a move a character can make.
+ * @property {string} id - The unique identifier for the move.
+ * @property {string} name - The name of the move.
+ * @property {number} startup - The number of frames before the move becomes active.
+ * @property {number} active - The number of frames the move is active.
+ * @property {number} recovery - The number of frames after the move is active.
+ * @property {number} damage - The amount of damage the move deals.
+ * @property {number} hitstun - The number of frames the opponent is in hitstun.
+ * @property {number} knockback - The amount of knockback the move deals.
+ * @property {'attack' | 'movement' | 'defensive'} type - The type of move.
+ */
 interface Move {
   id: string;
   name: string;
@@ -27,6 +44,25 @@ interface Move {
   type: 'attack' | 'movement' | 'defensive';
 }
 
+/**
+ * Represents a character in the game.
+ * @property {string} id - The unique identifier for the character.
+ * @property {string} name - The name of the character.
+ * @property {Position} position - The position of the character.
+ * @property {number} health - The current health of the character.
+ * @property {number} maxHealth - The maximum health of the character.
+ * @property {number} superMeter - The current super meter of the character.
+ * @property {number} burstMeter - The current burst meter of the character.
+ * @property {number} freeCancels - The number of free cancels the character has.
+ * @property {number} maxFreeCancels - The maximum number of free cancels the character has.
+ * @property {boolean} inHitstun - Whether the character is in hitstun.
+ * @property {number} hitstunRemaining - The number of frames remaining in hitstun.
+ * @property {Position} knockbackVelocity - The velocity of the knockback.
+ * @property {Position} diInput - The directional influence input.
+ * @property {Move | null} selectedMove - The move the character has selected.
+ * @property {number} moveFrame - The current frame of the selected move.
+ * @property {boolean} facingRight - Whether the character is facing right.
+ */
 interface Character {
   id: string;
   name: string;
@@ -46,6 +82,13 @@ interface Character {
   facingRight: boolean;
 }
 
+/**
+ * Represents the state of the game.
+ * @property {'planning' | 'execution' | 'resolution'} phase - The current phase of the game.
+ * @property {number} phaseTimer - The timer for the current phase.
+ * @property {[Character, Character]} players - The two players in the game.
+ * @property {number} frameCount - The current frame count of the game.
+ */
 interface GameState {
   phase: 'planning' | 'execution' | 'resolution';
   phaseTimer: number;
@@ -54,6 +97,10 @@ interface GameState {
 }
 
 // Character Moves
+/**
+ * A record of all available moves in the game.
+ * @type {Record<string, Move>}
+ */
 const MOVES: Record<string, Move> = {
   lightPunch: {
     id: 'lightPunch',
@@ -135,6 +182,13 @@ const MOVES: Record<string, Move> = {
 };
 
 // Stick Figure Renderer
+/**
+ * Draws a stick figure on the canvas.
+ * @param {CanvasRenderingContext2D} ctx - The canvas rendering context.
+ * @param {Position} position - The position of the stick figure.
+ * @param {boolean} facingRight - Whether the stick figure is facing right.
+ * @param {boolean} isHit - Whether the stick figure is currently being hit.
+ */
 const drawStickFigure = (
   ctx: CanvasRenderingContext2D,
   position: Position,
@@ -186,8 +240,20 @@ const drawStickFigure = (
 };
 
 // Game Component
+/**
+ * The main game component.
+ * @returns {JSX.Element} The game component.
+ */
 export default function Game() {
+  /**
+   * A ref to the canvas element.
+   * @type {React.RefObject<HTMLCanvasElement>}
+   */
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  /**
+   * A ref to the game state.
+   * @type {React.MutableRefObject<GameState>}
+   */
   const gameStateRef = useRef<GameState>({
     phase: 'planning',
     phaseTimer: PLANNING_TIME,
@@ -232,14 +298,42 @@ export default function Game() {
     frameCount: 0,
   });
 
+  /**
+   * The current game state.
+   * @type {[GameState, React.Dispatch<React.SetStateAction<GameState>>]}
+   */
   const [gameState, setGameState] = useState<GameState>(gameStateRef.current);
+  /**
+   * The selected move for player 1.
+   * @type {[Move | null, React.Dispatch<React.SetStateAction<Move | null>>]}
+   */
   const [selectedMoveP1, setSelectedMoveP1] = useState<Move | null>(null);
+  /**
+   * The selected move for player 2.
+   * @type {[Move | null, React.Dispatch<React.SetStateAction<Move | null>>]}
+   */
   const [selectedMoveP2, setSelectedMoveP2] = useState<Move | null>(null);
+  /**
+   * The directional influence for player 1.
+   * @type {[Position, React.Dispatch<React.SetStateAction<Position>>]}
+   */
   const [diP1, setDiP1] = useState<Position>({ x: 0, y: 0 });
+  /**
+   * The directional influence for player 2.
+   * @type {[Position, React.Dispatch<React.SetStateAction<Position>>]}
+   */
   const [diP2, setDiP2] = useState<Position>({ x: 0, y: 0 });
+  /**
+   * The game log.
+   * @type {[string[], React.Dispatch<React.SetStateAction<string[]>>]}
+   */
   const [gameLog, setGameLog] = useState<string[]>(['Game started. Planning phase begins.']);
 
   // Game Loop
+  /**
+   * The main game loop.
+   * @effect
+   */
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -401,6 +495,11 @@ export default function Game() {
     return () => clearInterval(gameLoop);
   }, [selectedMoveP1, selectedMoveP2, diP1, diP2]);
 
+  /**
+   * Handles the selection of a move for a player.
+   * @param {number} player - The player number (0 or 1).
+   * @param {Move} move - The move to select.
+   */
   const handleSelectMove = (player: number, move: Move) => {
     if (gameStateRef.current.phase === 'planning') {
       if (player === 0) {
@@ -411,6 +510,12 @@ export default function Game() {
     }
   };
 
+  /**
+   * Handles the change of directional influence for a player.
+   * @param {number} player - The player number (0 or 1).
+   * @param {number} x - The x-component of the DI.
+   * @param {number} y - The y-component of the DI.
+   */
   const handleDIChange = (player: number, x: number, y: number) => {
     if (player === 0) {
       setDiP1({ x, y });
@@ -419,6 +524,9 @@ export default function Game() {
     }
   };
 
+  /**
+   * Resets the game to its initial state.
+   */
   const handleResetGame = () => {
     gameStateRef.current = {
       phase: 'planning',

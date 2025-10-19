@@ -3,7 +3,8 @@ import { APP_LOGO, APP_TITLE } from "@/const";
 import { useLocation } from "wouter";
 
 /**
- * Home page for the YOMIH-like fighting game
+ * Home page for the YOMIH-like fighting game.
+ * @returns {JSX.Element} The home page component.
  */
 export default function Home() {
   const [, navigate] = useLocation();
